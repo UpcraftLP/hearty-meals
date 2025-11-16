@@ -78,7 +78,7 @@ public class FoodHealingComponent implements AutoSyncedComponent, CommonTickingC
 	}
 
 	public int getMaximumHealTicks() {
-		return healAmount * ticksPerHeal;
+		return healAmount * clampedTicksPerHeal();
 	}
 
 	public boolean canEat() {
@@ -122,10 +122,14 @@ public class FoodHealingComponent implements AutoSyncedComponent, CommonTickingC
 		return (int) MathHelper.clamp(20F / saturationModifier, 0, 60);
 	}
 
-	private void tickFoodHealing() {
+    public int clampedTicksPerHeal() {
+        return Math.max(ticksPerHeal, 1);
+    }
+
+    private void tickFoodHealing() {
 		if (healAmount > 0) {
 			healTicks++;
-			if (healTicks % ticksPerHeal == 0) {
+			if (healTicks % clampedTicksPerHeal() == 0) {
 				if (!obj.hasStatusEffect(StatusEffects.HUNGER) && obj.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION)) {
 					obj.heal(1);
 				}
