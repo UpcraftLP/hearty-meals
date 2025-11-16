@@ -1,10 +1,13 @@
 plugins {
-    id 'fabric-loom' version '1.13-SNAPSHOT'
+    id 'idea'
     id 'maven-publish'
+    id 'fabric-loom' version '1.13-SNAPSHOT'
 }
 
 version = project.mod_version
 group = project.maven_group
+
+def javaVersion = 17
 
 loom {
     accessWidenerPath = file("src/main/resources/heartymeals.accesswidener")
@@ -16,16 +19,23 @@ base {
 
 repositories {
     maven {
-        name "cardinal components"
-        url "https://maven.ladysnake.org/releases"
+        name = "cardinal components"
+        url = "https://maven.ladysnake.org/releases"
     }
     maven {
-        name "mod menu"
-        url "https://maven.terraformersmc.com"
+        name = "mod menu"
+        url = "https://maven.terraformersmc.com"
     }
-    maven {
-        name "modrinth"
-        url "https://api.modrinth.com/maven"
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
     }
 }
 
@@ -55,18 +65,27 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 17
+    it.options.release = javaVersion
 }
 
 java {
     withSourcesJar()
 
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(javaVersion)
+    }
 }
 
 jar {
     from("LICENSE") {
-        rename { "${it}_${project.base.archivesName.get()}" }
+        rename("LICENSE", "LICENSE_${project.archives_base_name}")
+    }
+}
+
+// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
     }
 }
